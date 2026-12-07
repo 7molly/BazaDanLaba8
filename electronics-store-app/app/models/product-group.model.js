@@ -13,10 +13,5 @@ module.exports = (sequelize, Sequelize) => {
     }
   });
 
-  ProductGroup.belongsTo(ProductGroup, {
-    foreignKey: "baseProductGroup",
-    as: "parentGroup"
-  });
-
   return ProductGroup;
 };

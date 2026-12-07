@@ -26,26 +26,6 @@ db.orders = require("./order.model.js")(sequelize, Sequelize);
 db.pricelistItems = require("./pricelist-item.model.js")(sequelize, Sequelize);
 db.orderItems = require("./order-item.model.js")(sequelize, Sequelize);
 
-// Ассоциации (внешние ключи)
-db.goods.belongsTo(db.productGroups, { foreignKey: "groupId", onDelete: "RESTRICT" });
-db.productGroups.hasMany(db.goods, { foreignKey: "groupId" });
-
-db.orders.belongsTo(db.customers, { foreignKey: "customerId", onDelete: "RESTRICT" });
-db.customers.hasMany(db.orders, { foreignKey: "customerId" });
-
-db.orders.belongsTo(db.pricelists, { foreignKey: "pricelistId", onDelete: "RESTRICT" });
-db.pricelists.hasMany(db.orders, { foreignKey: "pricelistId" });
-
-db.pricelistItems.belongsTo(db.pricelists, { foreignKey: "pricelistId", onDelete: "RESTRICT" });
-db.pricelists.hasMany(db.pricelistItems, { foreignKey: "pricelistId" });
-
-db.pricelistItems.belongsTo(db.goods, { foreignKey: "goodsId", onDelete: "RESTRICT" });
-db.goods.hasMany(db.pricelistItems, { foreignKey: "goodsId" });
-
-db.orderItems.belongsTo(db.orders, { foreignKey: "orderId", onDelete: "RESTRICT" });
-db.orders.hasMany(db.orderItems, { foreignKey: "orderId" });
-
-db.orderItems.belongsTo(db.goods, { foreignKey: "goodsId", onDelete: "RESTRICT" });
-db.goods.hasMany(db.orderItems, { foreignKey: "goodsId" });
+require("./references.model.js")(db);
 
 module.exports = db;
