@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const ProductGroup = db.productGroups;
 const Op = db.Sequelize.Op;
 
@@ -133,6 +134,51 @@ exports.deleteAll = (req, res) => {
       res.status(500).send({
         message:
           err.message || "Some error occurred while removing all product groups."
+      });
+    });
+};
+
+// Custom raw query 5: Find child subgroups for a parent ProductGroup
+exports.findSubGroups = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize
+    .query(
+      'SELECT * FROM productgroups WHERE base_product_group = :id ORDER BY id',
+      {
+        model: ProductGroup,
+        mapToModel: true,
+        replacements: { id: id },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(data => {
+      res.send(data);
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Error retrieving subgroups."
+      });
+    });
+};
+
+// Custom raw query 6: Find all root ProductGroups (without parent)
+exports.findRootGroups = (req, res) => {
+  db.sequelize
+    .query(
+      'SELECT * FROM productgroups WHERE base_product_group IS NULL ORDER BY id',
+      {
+        model: ProductGroup,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then(data => {
+      res.send(data);
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Error retrieving root product groups."
       });
     });
 };
