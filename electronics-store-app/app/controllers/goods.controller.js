@@ -34,6 +34,31 @@ exports.create = (req, res) => {
     });
 };
 
+// Retrieve all Goods with pagination (pager)
+exports.findAllPaged = async (req, res) => {
+  const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+  const size = Math.max(1, parseInt(req.query.size, 10) || 10);
+  const offset = (page - 1) * size;
+
+  try {
+    const { count, rows } = await Goods.findAndCountAll({
+      limit: size,
+      offset: offset,
+      order: [["id", "ASC"]]
+    });
+
+    res.json({
+      totalItems: count,
+      totalPages: Math.ceil(count / size),
+      currentPage: page,
+      items: rows
+    });
+  } catch (error) {
+    console.error("Error fetching paged items:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 // Retrieve all Goods
 exports.findAll = (req, res) => {
   const name = req.query.name;
